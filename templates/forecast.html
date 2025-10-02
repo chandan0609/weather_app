@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="forecast-container">
+    <h1>5-Day Weather Forecast</h1>
+    
+    <form method="POST" class="search-form">
+        <input type="text" name="city" placeholder="Enter city name" required>
+        <button type="submit">Get Forecast</button>
+    </form>
+    
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+    
+    {% if forecast_data %}
+    <div class="forecast-cards">
+        {% for day in forecast_data %}
+        <div class="forecast-card">
+            <div class="date">{{ day.date }}</div>
+            <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="{{ day.description }}">
+            <div class="temp-range">
+                <span class="max-temp">{{ day.max_temp|round|int }}°C</span>
+                <span class="min-temp">{{ day.min_temp|round|int }}°C</span>
+            </div>
+            <div class="description">{{ day.description|title }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="chart-container">
+        <h2>Temperature Trend</h2>
+        <canvas id="tempChart"></canvas>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('tempChart').getContext('2d');
+            
+            const labels = [{% for day in forecast_data %}'{{ day.date }}',{% endfor %}];
+            const maxTemps = [{% for day in forecast_data %}{{ day.max_temp }},{% endfor %}];
+            const minTemps = [{% for day in forecast_data %}{{ day.min_temp }},{% endfor %}];
+            const avgTemps = [{% for day in forecast_data %}{{ day.avg_temp }},{% endfor %}];
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Max Temperature (°C)',
+                            data: maxTemps,
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Min Temperature (°C)',
+                            data: minTemps,
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Avg Temperature (°C)',
+                            data: avgTemps,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    {% endif %}
+</div>
+{% endblock %}
